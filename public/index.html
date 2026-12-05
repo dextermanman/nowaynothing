@@ -392,7 +392,7 @@ g.active .region-label, g.active .region-sub{fill:#fff;}
 .side-tab-content .stacked-controls > input,
 .controls-row > select{flex:1 1 170px;width:auto;}
 .side-tab-content .stacked-controls > button{flex:0 0 auto;min-width:104px;}
-@media (max-width:640px){ .side-tab-content .stacked-controls > *{flex:1 1 100% !important;} }
+@media (max-width:640px){ .side-tab-content .stacked-controls > *{flex:1 1 100% !important;} .rank-thumb{width:44px;height:44px;border-radius:12px;} }
 select, input[type="text"]{
   width:100%;background:var(--bg-card);border:1px solid var(--line);color:var(--ink);
   border-radius:14px;padding:12px 15px;font-size:14.5px;outline:none;height:48px;
@@ -647,6 +647,11 @@ select:focus, input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0
 }
 .rank-row:nth-child(-n+3) .rank-num{color:var(--heading);font-weight:800;}
 .rank-body{flex:1;min-width:0;}
+.rank-thumb{flex:none;width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--bg-sunken);}
+.rank-star{color:#ffc93c;font-weight:800;margin-right:5px;}
+.rank-cnt{color:var(--ink-dim);}
+.food-note{margin:0;font-size:12.5px;color:#ffc93c;}
+.food-note:empty{display:none;}
 .rank-name{font-size:16px;font-weight:700;color:var(--heading);letter-spacing:-.03em;display:flex;align-items:center;gap:7px;min-width:0;}
 .rank-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .rank-hot{flex:none;font-size:10.5px;font-weight:750;color:#fff;background:var(--signal);padding:2px 7px;border-radius:999px;letter-spacing:.02em;}
@@ -1014,7 +1019,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
     <div class="section-head">
       <p class="kicker" aria-hidden="true">EAT</p>
       <h2 class="section-title">오늘 뭐 먹지?</h2>
-      <p class="section-desc">네이버 리뷰가 많은 순으로 동네 맛집을 매일 모아요. 여러 메뉴 검색에 동시에 걸린 집일수록 위로 올라가요.</p>
+      <p class="section-desc">평가를 많이 받았고 평점도 높은 집만 남겼어요. 카카오맵 평가 30개 이상, 보정 평점 4.0 이상인 곳만 평점 높은 순으로 보여드려요.</p>
     </div>
 
     <h3 class="sub-title">셰프·미식가 픽</h3>
@@ -1026,7 +1031,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
         <select id="foodCity" aria-label="시·군·구"></select>
       </div>
       <div class="cuisine-bar" id="cuisineBar"></div>
-      <div class="food-meta"><p id="foodMeta"></p></div>
+      <div class="food-meta"><p id="foodMeta"></p><p class="food-note" id="foodNote"></p></div>
       <div class="rank-list" id="foodResults"></div>
       <div class="more-row" id="foodMore"></div>
     </div>
@@ -1207,7 +1212,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
     <div class="about-grid">
       <div class="panel">
         <h3>순위는 이렇게 정해요</h3>
-        <p>별점·리뷰 수는 실시간 내비게이션 이동량이 아니라 네이버 리뷰수·평점·구글 노출순위 기반 추정치예요. 맛집 순위는 네이버 지역검색의 리뷰 많은 순을 메뉴별로 모아 다시 매겼어요. 셰프·미식가 픽은 정용진 회장 개인 추천(보도 기준)과 흑백요리사 출연 셰프 식당(공개 정보 기준)이에요.</p>
+        <p>별점·리뷰 수는 실시간 내비게이션 이동량이 아니라 네이버 리뷰수·평점·구글 노출순위 기반 추정치예요. 맛집은 카카오맵 평점과 평가 수로 걸러요. 평가가 적으면 점수가 운에 좌우되니 평가 수만큼 보정한 평점으로 줄 세우고, 평가 30개 이상·보정 평점 4.0 이상만 남겨요. 셰프·미식가 픽은 정용진 회장 개인 추천(보도 기준)과 흑백요리사 출연 셰프 식당(공개 정보 기준)이에요.</p>
       </div>
       <div class="panel">
         <h3>데이터 출처</h3>
@@ -3395,9 +3400,11 @@ async function fetchFood(area, kind){
     const res = await fetch(`/api/food-search?area=${encodeURIComponent(area)}&kind=${kind}`);
     const data = await res.json().catch(()=>null);
     if(!res.ok || !data || !data.items) return [];
+    data.items.meta = { rated: !!data.rated, relaxed: !!data.relaxed };
     return (foodCache[key] = data.items);
   }catch(e){ return []; }
 }
+function fmtCount(n){ n = Number(n) || 0; return n >= 10000 ? (Math.round(n / 1000) / 10) + '만' : n.toLocaleString('ko-KR'); }
 function naverFoodToSpot(f, cityId){
   const cat = f.category ? f.category.split('>').pop() : '';
   return {
@@ -3406,8 +3413,8 @@ function naverFoodToSpot(f, cityId){
     name: f.name,
     theme: /카페|디저트|베이커리|제과/.test(f.category || '') ? 'cafe' : 'food',
     weekday: true, weekend: true,
-    rating: null, reviews: null, popularity: 50,
-    address: f.address, tel: f.tel,
+    rating: f.rating || null, reviews: f.ratingCount ? fmtCount(f.ratingCount) : null, popularity: 50,
+    image: f.image || undefined, address: f.address, tel: f.tel,
     induty: cat || null,
     fromTour: true, fromNaver: true,
   };
@@ -3493,7 +3500,10 @@ function renderFoodList(){
     more.innerHTML = '';
     return;
   }
-  meta.textContent = `${area} · ${kindLabel} ${items.length}곳 · 네이버 리뷰 많은 순`;
+  const fm = items.meta || {};
+  meta.textContent = `${area} · ${kindLabel} ${items.length}곳 · ${fm.rated ? '평점 높은 순' : '네이버 리뷰 많은 순'}`;
+  const note = document.getElementById('foodNote');
+  if(note) note.textContent = !fm.rated ? '평점 정보를 잠시 못 불러와서 리뷰 많은 순으로 보여드려요' : (fm.relaxed ? '이 동네는 기준을 넘는 곳이 적어서 평가 20개·3.8점 이상까지 보여드려요' : '');
   box.innerHTML = items.slice(0, foodState.shown).map((it, i)=>{
     const spot = naverFoodToSpot(it, foodState.city);
     SPOT_INDEX[spot.id] = spot;
@@ -3501,9 +3511,10 @@ function renderFoodList(){
     return `
     <div class="rank-row">
       <span class="rank-num">${i+1}</span>
+      ${it.image ? `<img class="rank-thumb" src="${escapeHtml(it.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <a class="rank-body" href="${link}" target="_blank" rel="noopener">
         <div class="rank-name"><span>${escapeHtml(it.name)}</span>${it.hits >= 2 ? '<b class="rank-hot">HOT</b>' : ''}</div>
-        <div class="rank-sub">${escapeHtml([spot.induty, shortAddress(it.address)].filter(Boolean).join(' · '))}</div>
+        <div class="rank-sub">${it.rating ? `<b class="rank-star">★ ${Number(it.rating).toFixed(1)}</b><span class="rank-cnt" data-no-i18n>${LANG === 'en' ? Number(it.ratingCount).toLocaleString('en-US') + ' ratings' : '평가 ' + fmtCount(it.ratingCount)}</span> · ` : ''}${escapeHtml([spot.induty, shortAddress(it.address)].filter(Boolean).join(' · '))}</div>
       </a>
       <div class="rank-actions">
         <a class="btn-mini" href="${link}" target="_blank" rel="noopener">지도</a>
@@ -3976,10 +3987,12 @@ const I18N = {
   '지금 열리는 축제가 없어요. ‘곧 열려요’를 눌러보세요.':'Nothing on right now. Try “Coming up”.',
   // 맛집
   '오늘 뭐 먹지?':'What to eat today?',
-  '네이버 리뷰가 많은 순으로 동네 맛집을 매일 모아요. 여러 메뉴 검색에 동시에 걸린 집일수록 위로 올라가요.':
-    'Local favorites ranked daily by Naver review count. Places that show up across several cuisine searches rank higher.',
+  '평가를 많이 받았고 평점도 높은 집만 남겼어요. 카카오맵 평가 30개 이상, 보정 평점 4.0 이상인 곳만 평점 높은 순으로 보여드려요.':
+    'Only places that are both well rated and widely reviewed: 30+ Kakao Map ratings and an adjusted score of 4.0 or higher, best first.',
   '셰프·미식가 픽':'Chef & foodie picks', '정용진 픽':'Chung Yong-jin’s pick', '흑백요리사':'Culinary Class Wars',
-  '맛집 순위 불러오는 중…':'Loading rankings…', '네이버 리뷰 많은 순':'by Naver review count',
+  '맛집 순위 불러오는 중…':'Loading rankings…', '네이버 리뷰 많은 순':'by Naver review count', '평점 높은 순':'best rated first', '평가':'ratings',
+  '이 동네는 기준을 넘는 곳이 적어서 평가 20개·3.8점 이상까지 보여드려요':'Few places here pass the bar, so this shows 20+ ratings and 3.8+',
+  '평점 정보를 잠시 못 불러와서 리뷰 많은 순으로 보여드려요':'Ratings are unavailable right now, so this is sorted by review count',
   '맛집 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요.':'Couldn’t load restaurants. Please try again shortly.',
   '한식':'Korean', '고기':'BBQ', '국밥·탕':'Soups', '해산물':'Seafood', '면':'Noodles', '중식':'Chinese', '일식':'Japanese',
   '양식':'Western', '분식':'Street food', '카페':'Cafés', '빵집':'Bakeries', '술집':'Bars', '지도':'Map',
@@ -4040,8 +4053,8 @@ const I18N = {
     'Clinic hours change often, so we link to official government services instead of static data. Regional pediatric hours are also under “Search → Clinics & museums”. (Services are in Korean; call 119 in an emergency.)',
   // 안내
   '이렇게 만들었어요':'How it works', '순위는 이렇게 정해요':'How rankings work',
-  '별점·리뷰 수는 실시간 내비게이션 이동량이 아니라 네이버 리뷰수·평점·구글 노출순위 기반 추정치예요. 맛집 순위는 네이버 지역검색의 리뷰 많은 순을 메뉴별로 모아 다시 매겼어요. 셰프·미식가 픽은 정용진 회장 개인 추천(보도 기준)과 흑백요리사 출연 셰프 식당(공개 정보 기준)이에요.':
-    'Ratings and review counts are estimates from Naver reviews, ratings and Google search rank — not live traffic. Food rankings combine Naver local search’s “most reviewed” results across cuisines. Chef picks are personal recommendations by Shinsegae chairman Chung Yong-jin (as reported) and restaurants of chefs from Netflix’s Culinary Class Wars.',
+  '별점·리뷰 수는 실시간 내비게이션 이동량이 아니라 네이버 리뷰수·평점·구글 노출순위 기반 추정치예요. 맛집은 카카오맵 평점과 평가 수로 걸러요. 평가가 적으면 점수가 운에 좌우되니 평가 수만큼 보정한 평점으로 줄 세우고, 평가 30개 이상·보정 평점 4.0 이상만 남겨요. 셰프·미식가 픽은 정용진 회장 개인 추천(보도 기준)과 흑백요리사 출연 셰프 식당(공개 정보 기준)이에요.':
+    'Ratings and review counts are estimates from Naver reviews, ratings and Google search rank — not live traffic. Restaurants are filtered by Kakao Map ratings: scores are adjusted for how many people rated them, and only places with 30+ ratings and an adjusted 4.0+ make the list. Chef picks are personal recommendations by Shinsegae chairman Chung Yong-jin (as reported) and restaurants of chefs from Netflix’s Culinary Class Wars.',
   '데이터 출처':'Data sources',
   '한국관광공사 TourAPI · 고캠핑 · 국립중앙의료원 · 전국박물관미술관 표준데이터 · KOPIS 공연정보 · 공중화장실 표준데이터 · 전국주차장 표준데이터 · 네이버 지역검색 API':
     'Korea Tourism Organization TourAPI · GoCamping · National Medical Center · Museum & gallery open data · KOPIS · Public restroom open data · Parking open data · Naver Local Search API',
