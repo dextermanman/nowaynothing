@@ -704,6 +704,49 @@ dialog.sheet[open]{animation:sheetIn .5s var(--out);}
 .arch-card .card-actions{margin-top:18px;align-items:center;}
 .arch-card .card-actions .save-btn{flex:none;}
 
+/* ───────── 아이랑 가볼 곳 ───────── */
+.kid-themes{display:grid;grid-template-columns:repeat(7, minmax(0,1fr));gap:10px;margin:0 0 22px;}
+.kid-theme{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;
+  padding:16px 14px 14px;border:none;border-radius:20px;background:var(--bg-panel);color:var(--ink);
+  transition:background .25s var(--ease), color .25s var(--ease), transform .3s var(--out), box-shadow .25s var(--ease);
+}
+.kid-theme:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--line-strong);}
+.kid-theme:active{transform:scale(.97);}
+.kid-emo{
+  width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:25px;line-height:1;margin-bottom:12px;
+  background:color-mix(in srgb, var(--kc) 18%, transparent);transition:transform .45s var(--spring), background .25s var(--ease);
+}
+.kid-theme:hover .kid-emo{transform:rotate(-8deg) scale(1.08);}
+.kid-theme b{font-size:15.5px;font-weight:750;letter-spacing:-.035em;color:var(--heading);line-height:1.3;}
+.kid-theme small{font-size:12px;color:var(--ink-dim);line-height:1.4;}
+.kid-theme.active{background:var(--heading);color:var(--bg);box-shadow:0 14px 30px -16px rgba(0,0,0,.5);}
+.kid-theme.active b{color:var(--bg);}
+.kid-theme.active small{color:var(--bg);opacity:.7;}
+.kid-theme.active .kid-emo{background:var(--kc);transform:rotate(-6deg);}
+.kid-bar{gap:14px;}
+.kid-tip{margin:0;font-size:14px;color:var(--ink-dim);display:flex;align-items:center;gap:8px;}
+.kid-tip:not(:empty)::before{content:'💡';font-size:15px;}
+.kid-card .poster .noimg{font-size:40px;}
+#kidResults .fest-card .poster{aspect-ratio:4/3;}
+.kids-help{margin-top:72px;padding:32px;border-radius:var(--r-panel);background:var(--bg-panel);}
+.kids-help-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;margin-bottom:20px;}
+.kids-help-head .sub-title{margin:0;font-size:22px;}
+.kids-help-head .hint{margin:0;max-width:32em;}
+.kids-help .link-tile{background:var(--bg-card);min-height:170px;}
+.kids-help .note{margin-top:16px;}
+@media (max-width:1100px){
+  .kid-themes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px 16px;}
+  .kid-themes::-webkit-scrollbar{display:none;}
+}
+@media (max-width:640px){
+  .kid-themes{grid-auto-columns:132px;margin-right:-16px;padding-right:16px;}
+  .kid-theme{padding:14px 12px 12px;border-radius:18px;}
+  .kid-emo{width:40px;height:40px;font-size:22px;margin-bottom:10px;border-radius:13px;}
+  .kid-bar select{width:100%;}
+  .kids-help{margin-top:56px;padding:20px 16px;}
+}
+
 /* ───────── 저장함 / 아이와 함께 / 안내 ───────── */
 .link-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
 .link-tile{
@@ -820,6 +863,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
 .is-collapsed.limit-4 > :nth-child(n+5):not(.empty){display:none;}
 .is-collapsed.limit-5 > :nth-child(n+6):not(.empty){display:none;}
 .is-collapsed.limit-6 > :nth-child(n+7):not(.empty){display:none;}
+.is-collapsed.limit-8 > :nth-child(n+9):not(.empty){display:none;}
 .is-collapsed.limit-10 > :nth-child(n+11):not(.empty){display:none;}
 .is-collapsed.limit-0 > *{display:none;}
 .more-row[hidden]{display:none !important;}
@@ -829,14 +873,14 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
 #about .more-toggle{justify-content:flex-start;margin-top:0;}
 @media (max-width:640px){
   /* 모바일: 사진 카드는 옆으로 넘기기 */
-  #recResults, #festivalResults, #archResults, #kids .link-tiles{
+  #recResults, #festivalResults, #archResults, #kidResults, #kids .link-tiles{
     grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:80%;gap:12px;
     overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px;
   }
-  #recResults::-webkit-scrollbar, #festivalResults::-webkit-scrollbar, #archResults::-webkit-scrollbar, #kids .link-tiles::-webkit-scrollbar{display:none;}
-  #recResults > *, #festivalResults > *, #archResults > *, #kids .link-tiles > *{scroll-snap-align:start;}
-  #recResults.is-collapsed > :nth-child(n), #festivalResults.is-collapsed > :nth-child(n), #archResults.is-collapsed > :nth-child(n){display:flex;}
-  #recResults > .empty, #festivalResults > .empty, #archResults > .empty{grid-column:auto;width:calc(100vw - 66px);}
+  #recResults::-webkit-scrollbar, #kidResults::-webkit-scrollbar, #festivalResults::-webkit-scrollbar, #archResults::-webkit-scrollbar, #kids .link-tiles::-webkit-scrollbar{display:none;}
+  #recResults > *, #kidResults > *, #festivalResults > *, #archResults > *, #kids .link-tiles > *{scroll-snap-align:start;}
+  #recResults.is-collapsed > :nth-child(n), #kidResults.is-collapsed > :nth-child(n), #festivalResults.is-collapsed > :nth-child(n), #archResults.is-collapsed > :nth-child(n){display:flex;}
+  #recResults > .empty, #kidResults > .empty, #festivalResults > .empty, #archResults > .empty{grid-column:auto;width:calc(100vw - 66px);}
   #kids .link-tile{min-height:170px;}
 }
 </style>
@@ -853,6 +897,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
     <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-food" viewBox="0 0 24 24"><path d="M6 3v7a2.5 2.5 0 0 0 2.5 2.5V21M4 3v5.5M8.5 3v5.5M11 3v5.5M18 21V3c-2.2 1.4-3.5 4-3.5 7.5V14H18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l4.5-12 7.5 7.5L4 20zM13 4.5c.5 1.5 0 3-1.5 3.5M19.5 11c-1.5-.5-3 0-3.5 1.5M17 3.5v2M20.5 6.5h-2M16 8l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 20.5c.6-3.9 3.2-6.3 6.5-6.3s5.9 2.4 6.5 6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M15.5 3.2c1.6-.9 3.4-.2 3.9 1.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12L17 12h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -868,6 +913,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
       <a href="#picks" data-spy="picks">추천</a>
       <a href="#festival" data-spy="festival">축제</a>
       <a href="#food" data-spy="food">맛집</a>
+      <a href="#family" data-spy="family">아이랑</a>
       <a href="#architecture" data-spy="architecture">건축</a>
       <a href="#explore" data-spy="explore">지역 탐색</a>
       <a href="#saved" data-spy="saved">저장함 <span class="nav-count" data-saved-count></span></a>
@@ -887,18 +933,19 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
   <a href="#picks">추천 여행지 <span>›</span></a>
   <a href="#festival">축제 <span>›</span></a>
   <a href="#food">맛집 <span>›</span></a>
+  <a href="#family">아이랑 가볼 곳 <span>›</span></a>
   <a href="#architecture">건축가의 공간 <span>›</span></a>
   <a href="#explore">지역 탐색 <span>›</span></a>
   <a href="#saved">저장함 <span>›</span></a>
   <a href="#search">검색 <span>›</span></a>
-  <a href="#kids">아이와 함께 <span>›</span></a>
-  <a href="#about">안내 <span>›</span></a>
+    <a href="#about">안내 <span>›</span></a>
 </div>
 
 <nav class="tabbar" aria-label="바로가기">
   <a href="#picks" data-spy="picks"><svg><use href="#i-logo"/></svg>추천</a>
   <a href="#festival" data-spy="festival"><svg><use href="#i-party"/></svg>축제</a>
   <a href="#food" data-spy="food"><svg><use href="#i-food"/></svg>맛집</a>
+  <a href="#family" data-spy="family"><svg><use href="#i-kid"/></svg>아이랑</a>
   <a href="#explore" data-spy="explore"><svg><use href="#i-map"/></svg>탐색</a>
   <a href="#saved" data-spy="saved"><svg><use href="#i-heart"/></svg>저장<span class="nav-count" data-saved-count></span></a>
 </nav>
@@ -982,6 +1029,48 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
       <div class="food-meta"><p id="foodMeta"></p></div>
       <div class="rank-list" id="foodResults"></div>
       <div class="more-row" id="foodMore"></div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="family">
+    <div class="section-head">
+      <p class="kicker" aria-hidden="true">FAMILY</p>
+      <h2 class="section-title">아이랑 가볼 곳</h2>
+      <p class="section-desc">동물원, 과학관, 딸기농장처럼 아이가 좋아하는 곳을 주제별로 모았어요. 한국관광공사에 등록된 곳에서 자동으로 골라요.</p>
+    </div>
+    <div class="kid-themes" id="kidThemes" role="tablist" aria-label="주제"></div>
+    <div class="festival-bar kid-bar">
+      <select id="kidArea" aria-label="지역"></select>
+      <p class="kid-tip" id="kidTip" data-no-i18n></p>
+    </div>
+    <div class="cards" id="kidResults"></div>
+
+    <div class="kids-help" id="kids">
+      <div class="kids-help-head">
+        <h3 class="sub-title">아이가 갑자기 아플 때</h3>
+        <p class="hint">나들이 중에 아이가 갑자기 아플 때, 지금 문 연 곳을 공식 서비스에서 바로 확인하세요.</p>
+      </div>
+      <div class="link-tiles" id="pediatricPanel">
+      <a class="link-tile" href="https://www.e-gen.or.kr" target="_blank" rel="noopener">
+        <span class="tile-icon" style="--tile-bg:#ff3b30"><svg><use href="#i-pulse"/></svg></span>
+        <b>응급의료포털 E-Gen</b>
+        <span>지금 문 연 병원·약국 실시간 검색</span>
+        <em class="arrow">바로가기 ↗</em>
+      </a>
+      <a class="link-tile" href="https://www.e-gen.or.kr/moonlight/main.do" target="_blank" rel="noopener">
+        <span class="tile-icon" style="--tile-bg:#5e5ce6"><svg><use href="#i-moon"/></svg></span>
+        <b>달빛어린이병원</b>
+        <span>평일 야간·주말·공휴일 소아 전담 병원</span>
+        <em class="arrow">바로가기 ↗</em>
+      </a>
+      <a class="link-tile" href="https://icaretok.nemc.or.kr" target="_blank" rel="noopener">
+        <span class="tile-icon" style="--tile-bg:#34c759"><svg><use href="#i-chat"/></svg></span>
+        <b>아이안심톡</b>
+        <span>소아 응급 의료진 24시간 온라인 상담</span>
+        <em class="arrow">바로가기 ↗</em>
+      </a>
+    </div>
+    <p class="note">병원 영업시간은 점심시간·휴진·야간진료 변동이 잦아서, 고정 데이터 대신 정부 공식 서비스로 연결해드려요. 지역별 소아과 진료시간은 아래 ‘직접 찾아보기 → 병원·박물관’에서도 볼 수 있어요.</p>
     </div>
   </section>
 
@@ -1110,35 +1199,6 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
     </div>
   </section>
 
-  <section class="section reveal" id="kids">
-    <div class="section-head">
-      <p class="kicker" aria-hidden="true">WITH KIDS</p>
-      <h2 class="section-title">아이와 함께라면</h2>
-      <p class="section-desc">나들이 중에 아이가 갑자기 아플 때, 지금 문 연 곳을 공식 서비스에서 바로 확인하세요.</p>
-    </div>
-    <div class="link-tiles" id="pediatricPanel">
-      <a class="link-tile" href="https://www.e-gen.or.kr" target="_blank" rel="noopener">
-        <span class="tile-icon" style="--tile-bg:#ff3b30"><svg><use href="#i-pulse"/></svg></span>
-        <b>응급의료포털 E-Gen</b>
-        <span>지금 문 연 병원·약국 실시간 검색</span>
-        <em class="arrow">바로가기 ↗</em>
-      </a>
-      <a class="link-tile" href="https://www.e-gen.or.kr/moonlight/main.do" target="_blank" rel="noopener">
-        <span class="tile-icon" style="--tile-bg:#5e5ce6"><svg><use href="#i-moon"/></svg></span>
-        <b>달빛어린이병원</b>
-        <span>평일 야간·주말·공휴일 소아 전담 병원</span>
-        <em class="arrow">바로가기 ↗</em>
-      </a>
-      <a class="link-tile" href="https://icaretok.nemc.or.kr" target="_blank" rel="noopener">
-        <span class="tile-icon" style="--tile-bg:#34c759"><svg><use href="#i-chat"/></svg></span>
-        <b>아이안심톡</b>
-        <span>소아 응급 의료진 24시간 온라인 상담</span>
-        <em class="arrow">바로가기 ↗</em>
-      </a>
-    </div>
-    <p class="note">병원 영업시간은 점심시간·휴진·야간진료 변동이 잦아서, 고정 데이터 대신 정부 공식 서비스로 연결해드려요. 지역별 소아과 진료시간은 위 ‘직접 찾아보기 → 병원·박물관’에서도 볼 수 있어요.</p>
-  </section>
-
   <section class="section reveal" id="about">
     <div class="section-head">
       <p class="kicker" aria-hidden="true">ABOUT</p>
@@ -1168,7 +1228,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
   </div>
   <div class="foot-row">
     <a class="brand" href="#top"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span>가보자고</a>
-    <span><a href="#kids" style="color:inherit">아이와 함께</a> · <a href="#about" style="color:inherit">안내</a> · 방문 전 운영 정보를 꼭 확인하세요</span>
+    <span><a href="#family" style="color:inherit">아이랑 가볼 곳</a> · <a href="#about" style="color:inherit">안내</a> · 방문 전 운영 정보를 꼭 확인하세요</span>
   </div>
 </footer>
 
@@ -3865,6 +3925,9 @@ function applyHomeRegion(regionId, {remember = true} = {}){
   // 추천 여행지
   if(document.getElementById('recResults')?.childElementCount) loadPicks();
 
+  // 아이랑 가볼 곳
+  kidsOnHome(area);
+
   // 지역 탐색
   selectRegion(regionId);
 }
@@ -3892,6 +3955,9 @@ function initFeatures(){
    템플릿을 일일이 고치지 않고, 렌더된 텍스트를 감시해서 번역합니다.
    가게 이름·주소는 지도 앱·택시에서 그대로 쓸 수 있게 한국어로 둡니다. */
 const I18N = {
+  '아이랑':'Kids', '아이랑 가볼 곳':'Places for kids', '주제':'Themes',
+  '동물원, 과학관, 딸기농장처럼 아이가 좋아하는 곳을 주제별로 모았어요. 한국관광공사에 등록된 곳에서 자동으로 골라요.':'Zoos, science museums, strawberry farms and more, grouped by theme. Picked automatically from Korea Tourism Organization listings.',
+  '아이가 갑자기 아플 때':'If your child gets sick',
   // 브랜드·내비
   '가보자고':'Gabojago', '축제':'Festivals', '맛집':'Food', '지역 탐색':'Explore', '저장함':'Saved', '검색':'Search',
   '아이와 함께':'With kids', '아무 데나 골라줘':'Surprise me', '어디 가지?':'Where to?', '화면 테마 전환':'Toggle theme',
@@ -3970,7 +4036,7 @@ const I18N = {
   '응급의료포털 E-Gen':'E-Gen emergency portal', '지금 문 연 병원·약국 실시간 검색':'Live search for open hospitals & pharmacies', '바로가기 ↗':'Open ↗',
   '달빛어린이병원':'Moonlight children’s hospitals', '평일 야간·주말·공휴일 소아 전담 병원':'Pediatric care on weeknights, weekends and holidays',
   '아이안심톡':'iCareTalk', '소아 응급 의료진 24시간 온라인 상담':'24/7 online consultation with pediatric emergency staff',
-  '병원 영업시간은 점심시간·휴진·야간진료 변동이 잦아서, 고정 데이터 대신 정부 공식 서비스로 연결해드려요. 지역별 소아과 진료시간은 위 ‘직접 찾아보기 → 병원·박물관’에서도 볼 수 있어요.':
+  '병원 영업시간은 점심시간·휴진·야간진료 변동이 잦아서, 고정 데이터 대신 정부 공식 서비스로 연결해드려요. 지역별 소아과 진료시간은 아래 ‘직접 찾아보기 → 병원·박물관’에서도 볼 수 있어요.':
     'Clinic hours change often, so we link to official government services instead of static data. Regional pediatric hours are also under “Search → Clinics & museums”. (Services are in Korean; call 119 in an emergency.)',
   // 안내
   '이렇게 만들었어요':'How it works', '순위는 이렇게 정해요':'How rankings work',
@@ -4189,6 +4255,7 @@ document.querySelectorAll('.route-map [data-station]').forEach(g=>{
     { el:'#festivalResults', limit:5,  swipe:true, loader:'festivalMore' },
     { el:'#foodResults',     limit:10, loader:'foodMore' },
     { el:'#archResults',     limit:4,  swipe:true },
+    { el:'#kidResults',      limit:8,  swipe:true },
     { el:'#cards',           limit:6 },
     { el:'#savedList',       limit:4 },
     { el:'#about .about-grid', limit:0, label:'자세히 보기' },
@@ -4280,6 +4347,163 @@ document.querySelectorAll('.route-map [data-station]').forEach(g=>{
     imgs.forEach(img=> img.complete ? done() : (img.addEventListener('load', done, {once:true}), img.addEventListener('error', done, {once:true})));
     setTimeout(()=> wall.classList.add('ready'), 2500);
   });
+})();
+
+
+/* ---------------- 아이랑 가볼 곳: 주제별 (관광공사 키워드 검색으로 자동 수집) ---------------- */
+const KID_THEMES = [
+  { key:'animal', emo:'🦁', ko:'동물 만나기', en:'Animals', subKo:'동물원·아쿠아리움', subEn:'Zoos & aquariums', color:'#ffb547',
+    kw:[['동물원','동물원','Zoo'],['아쿠아리움','아쿠아리움','Aquarium'],['아쿠아플라넷','아쿠아리움','Aquarium'],['사파리','사파리','Safari'],['대공원','대공원','Grand park'],['수족관','수족관','Aquarium'],['곤충','곤충','Insects'],['동물농장','동물농장','Animal farm']],
+    tipKo:'실내 아쿠아리움은 비 오거나 추운 날에도 가기 좋아요.', tipEn:'Indoor aquariums work on rainy or cold days too.' },
+  { key:'science', emo:'🔭', ko:'박물관·과학관', en:'Museums & science', subKo:'어린이박물관·과학관·천문대', subEn:'Kids museums, science, stars', color:'#6c7cff',
+    kw:[['어린이박물관','어린이박물관','Kids museum'],['과학관','과학관','Science museum'],['천문대','천문대','Observatory'],['우주','우주·항공','Space'],['별빛','별 보기','Stargazing'],['키즈뮤지엄','키즈뮤지엄','Kids museum']],
+    tipKo:'실내라 날씨 걱정이 없어요. 체험 프로그램은 예약이 필요한 곳도 있어요.', tipEn:'Indoors, so weather doesn’t matter. Some programs need a booking.' },
+  { key:'park', emo:'🎡', ko:'테마파크', en:'Theme parks', subKo:'놀이공원·워터파크·눈썰매장', subEn:'Rides, water parks, sledding', color:'#ff6b8b',
+    kw:[['테마파크','테마파크','Theme park'],['놀이공원','놀이공원','Amusement park'],['워터파크','워터파크','Water park'],['눈썰매','눈썰매장','Sledding'],['키즈파크','키즈파크','Kids park']],
+    tipKo:'겨울엔 눈썰매장, 여름엔 워터파크를 여는 곳이 많아요.', tipEn:'Many open sledding hills in winter and water parks in summer.' },
+  { key:'farm', emo:'🍓', ko:'농장 체험', en:'Farm days', subKo:'딸기 따기·목장·체험마을', subEn:'Berry picking, ranches, villages', color:'#ff5a4e',
+    kw:[['체험농장','체험농장','Farm'],['딸기','딸기 체험','Strawberries'],['목장','목장','Ranch'],['체험마을','체험마을','Farm village']],
+    tipKo:(m)=> (m >= 12 || m <= 5) ? '지금은 딸기 따기 철이에요. 주말엔 예약이 빨리 차요.' : '과일 따기 체험은 철마다 달라요. 가기 전에 운영 여부를 확인하세요.',
+    tipEn:(m)=> (m >= 12 || m <= 5) ? 'It’s strawberry-picking season. Weekend slots fill up fast.' : 'Fruit picking changes with the season. Check before you go.' },
+  { key:'nature', emo:'🌿', ko:'숲·생태', en:'Nature & ecology', subKo:'생태원·수목원·갯벌', subEn:'Eco parks, arboretums, mudflats', color:'#2fb36b',
+    kw:[['생태원','생태원','Eco park'],['생태공원','생태공원','Eco park'],['수목원','수목원','Arboretum'],['갯벌체험','갯벌 체험','Mudflats'],['숲체험','숲 체험','Forest']],
+    tipKo:'뛰어놀 자리가 넓은 바깥 나들이 코스예요.', tipEn:'Big open spaces for running around.' },
+  { key:'fest', emo:'🎈', ko:'아이랑 축제', en:'Kids festivals', subKo:'지금·곧 열리는 행사', subEn:'On now or soon', color:'#a35cff', festival:true,
+    tipKo:'어린이·가족·크리스마스·빛축제처럼 아이가 좋아할 행사만 골랐어요.', tipEn:'Only events kids tend to love: family, Christmas, lights and more.' },
+  { key:'stay', emo:'🏠', ko:'키즈 숙소', en:'Kid-friendly stays', subKo:'키즈풀빌라·키즈펜션·글램핑', subEn:'Kids pool villas, pensions, glamping', color:'#22a6c8',
+    types:['32','28','12'],
+    kw:[['키즈풀빌라','키즈풀빌라','Kids pool villa'],['키즈펜션','키즈펜션','Kids pension'],['키즈글램핑','키즈글램핑','Kids glamping'],['키즈캠핑','키즈캠핑장','Kids camping'],['키즈호텔','키즈호텔','Kids hotel']],
+    tipKo:'아이 놀이시설을 갖춘 숙소예요. 가격과 후기는 네이버에서 비교하세요.', tipEn:'Stays with kids’ play facilities. Compare prices and reviews on Naver.' },
+];
+const KID_FEST_RE = /어린이|키즈|가족|아이랑|아이와|동화|그림책|눈썰매|썰매|산타|크리스마스|성탄|공룡|캐릭터|뽀로로|동물|과학|빛축제|빛 축제|겨울빛|트윙클|얼음|산천어|인형|놀이/;
+const KID_SKIP_RE = /주차장|병원|의원|약국|아울렛|백화점|면세점|모텔/;
+var kidState = { theme:'animal', area:'', started:false, seq:0 };
+const kidKwCache = {};
+function kidFetchKw(word){
+  if(kidKwCache[word]) return kidKwCache[word];
+  const qs = new URLSearchParams({ keyword:word, rows:'100', arrange:'Q' });
+  kidKwCache[word] = fetch(`/api/tour-search?${qs}`).then(r=> r.json()).then(d=> (d && d.items) || []).catch(()=> []);
+  kidKwCache[word].then(l=>{ if(!l.length) delete kidKwCache[word]; });
+  return kidKwCache[word];
+}
+function kidsOnHome(area){
+  kidState.area = area || '';
+  const sel = document.getElementById('kidArea');
+  if(sel) sel.value = kidState.area;
+  if(kidState.started) renderKids();
+}
+function kidMonth(){ return new Date().getMonth() + 1; }
+function renderKidThemes(){
+  const bar = document.getElementById('kidThemes');
+  if(!bar) return;
+  const en = LANG === 'en';
+  bar.innerHTML = KID_THEMES.map(t=>`<button type="button" role="tab" class="kid-theme ${t.key===kidState.theme?'active':''}" data-kid="${t.key}" aria-selected="${t.key===kidState.theme}" style="--kc:${t.color}" data-no-i18n>`
+    + `<span class="kid-emo">${t.emo}</span><b>${en ? t.en : t.ko}</b><small>${en ? t.subEn : t.subKo}</small></button>`).join('');
+  bar.querySelectorAll('[data-kid]').forEach(b=> b.addEventListener('click', ()=>{
+    kidState.theme = b.dataset.kid;
+    bar.querySelectorAll('[data-kid]').forEach(x=>{ x.classList.toggle('active', x === b); x.setAttribute('aria-selected', String(x === b)); });
+    document.getElementById('kidResults')?.classList.add('is-collapsed');
+    renderKids();
+  }));
+}
+async function renderKids(){
+  const box = document.getElementById('kidResults');
+  const tipEl = document.getElementById('kidTip');
+  if(!box) return;
+  const en = LANG === 'en';
+  const t = KID_THEMES.find(x=> x.key === kidState.theme) || KID_THEMES[0];
+  const tip = en ? t.tipEn : t.tipKo;
+  if(tipEl) tipEl.textContent = typeof tip === 'function' ? tip(kidMonth()) : tip;
+  const seq = ++kidState.seq;
+  box.innerHTML = Array.from({length:4}, ()=>'<div class="skeleton" style="aspect-ratio:4/5"></div>').join('');
+  const area = kidState.area;
+  const inArea = (addr)=> !area || festivalInArea(addr, area);
+  let cards = [];
+  if(t.festival){
+    const today = ymd(new Date());
+    const until = new Date(); until.setDate(until.getDate() + 45);
+    const lim = ymd(until);
+    const list = (await fetchNationalFestivals())
+      .filter(f=> f.eventStart && (!f.eventEnd || f.eventEnd >= today) && f.eventStart <= lim && KID_FEST_RE.test(String(f.name || '')) && inArea(f.address))
+      .sort((a,b)=> (a.eventStart <= today ? 0 : 1) - (b.eventStart <= today ? 0 : 1) || String(a.eventEnd || '').localeCompare(String(b.eventEnd || '')));
+    if(seq !== kidState.seq) return;
+    const fmt = (s)=> s ? `${Number(s.slice(4,6))}.${Number(s.slice(6,8))}` : '';
+    cards = list.slice(0, 40).map(f=>{
+      const live = f.eventStart <= today;
+      const daysTo = Math.round((ymdToDate(f.eventStart) - ymdToDate(today)) / 86400000);
+      const chip = live ? (en ? 'On now' : '진행 중') : `D-${daysTo}`;
+      return kidCard({ id:`fest_${f.contentId}`, name:f.name, address:f.address, image:f.image, theme:'festival',
+        eventStart:f.eventStart, eventEnd:f.eventEnd }, chip, live, `${fmt(f.eventStart)}${f.eventEnd ? ' – ' + fmt(f.eventEnd) : ''}`);
+    });
+  } else {
+    const types = new Set(t.types || ['12','14','28']);
+    const lists = await Promise.all(t.kw.map(([w])=> kidFetchKw(w)));
+    if(seq !== kidState.seq) return;
+    // 검색어별 결과를 번갈아 섞어서 한 종류만 몰리지 않게
+    const seen = new Set(), picked = [];
+    const max = Math.max(0, ...lists.map(l=> l.length));
+    for(let i = 0; i < max; i++) lists.forEach((l, k)=>{
+      const it = l[i];
+      if(!it || seen.has(it.contentId)) return;
+      if(!types.has(String(it.contentTypeId))) return;
+      if(KID_SKIP_RE.test(String(it.name || '')) || !inArea(it.address)) return;
+      seen.add(it.contentId);
+      picked.push({ it, label: en ? t.kw[k][2] : t.kw[k][1] });
+    });
+    picked.sort((a,b)=> (b.it.image ? 1 : 0) - (a.it.image ? 1 : 0));
+    cards = picked.slice(0, 40).map(({it, label})=> kidCard({ id:`tour_${it.contentId}`, name:it.name, address:it.address, image:it.image,
+      theme: t.key === 'stay' ? 'stay' : 'family', kids:true }, label, false, ''));
+  }
+  if(seq !== kidState.seq) return;
+  if(!cards.length){
+    box.innerHTML = `<div class="empty">${en ? 'Nothing listed for this region yet.' : '이 지역엔 아직 등록된 곳이 없어요.'} `
+      + (area ? `<button type="button" class="btn-mini" id="kidAllBtn" style="flex:none;display:inline-block;margin-left:6px">${en ? 'See all of Korea' : '전국으로 보기'}</button>` : '') + `</div>`;
+    document.getElementById('kidAllBtn')?.addEventListener('click', ()=> kidsOnHome(''));
+    return;
+  }
+  box.innerHTML = cards.join('');
+  box.querySelectorAll('[data-save]').forEach(b=> b.addEventListener('click', ()=> toggleSave(b.dataset.save)));
+}
+function kidCard(spot, chip, live, dateText){
+  SPOT_INDEX[spot.id] = spot;
+  const short = shortAddress(spot.address) || spot.address || '';
+  const img = spot.image ? String(spot.image).replace(/^http:/, 'https:') : '';
+  return `
+    <div class="card fest-card kid-card" data-no-i18n>
+      <div class="poster">
+        ${img ? `<img src="${img}" alt="" loading="lazy">` : '<div class="noimg">🧸</div>'}
+        <span class="dday ${live ? 'live' : ''}">${escapeHtml(chip)}</span>
+        <button type="button" class="save-btn ${isSaved(spot.id)?'on':''}" data-save="${spot.id}" aria-label="${LANG === 'en' ? 'Save' : '저장'}">${ICON_HEART}</button>
+      </div>
+      <div class="fest-body">
+        ${dateText ? `<p class="fest-date">${dateText}</p>` : ''}
+        <p class="card-name">${escapeHtml(spot.name)}</p>
+        ${short ? `<p class="card-meta">${escapeHtml(short)}</p>` : ''}
+        <div class="card-spacer"></div>
+        <a href="${naverMapLink(spot.name, spot.address)}" target="_blank" rel="noopener" class="btn-mini block">${LANG === 'en' ? 'View on map' : '지도에서 보기'}</a>
+      </div>
+    </div>`;
+}
+(function initKids(){
+  const sec = document.getElementById('family');
+  if(!sec) return;
+  renderKidThemes();
+  const sel = document.getElementById('kidArea');
+  if(sel){
+    sel.innerHTML = '<option value="">전국</option>' + TOUR_AREAS.map(a=>`<option value="${a.code}">${a.name}</option>`).join('');
+    sel.addEventListener('change', ()=>{ kidState.area = sel.value; renderKids(); });
+  }
+  const start = ()=>{
+    if(kidState.started) return;
+    kidState.started = true;
+    if(!kidState.area) kidState.area = homeAreaCode() || '';
+    if(sel) sel.value = kidState.area;
+    renderKids();
+  };
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((es)=>{ if(es.some(e=> e.isIntersecting)){ io.disconnect(); start(); } }, { rootMargin:'400px 0px' });
+    io.observe(sec);
+  } else start();
 })();
 
 </script>
