@@ -560,6 +560,10 @@ select:focus, input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0
 }
 
 /* 추천 여행지: 사진 위에 글 */
+.rec-themes{margin:-8px 0 24px;}
+.rec-themes[hidden]{display:none;}
+.rec-themes .chip span{font-size:15px;line-height:1;}
+@media (max-width:640px){ .rec-themes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px;} .rec-themes::-webkit-scrollbar{display:none;} }
 #recResults{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;}
 #recResults > .fest-card{position:relative;border-radius:var(--r-card);overflow:hidden;aspect-ratio:3/4;background:var(--bg-sunken);}
 #recResults > .fest-card .poster{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;}
@@ -984,8 +988,8 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
   <section class="section reveal" id="picks">
     <div class="section-head">
       <p class="kicker" aria-hidden="true">PICKS</p>
-      <h2 class="section-title">이번 주 추천 여행지</h2>
-      <p class="section-desc">한국관광공사에 등록된 관광지와 여행코스에서 매주 새로 골라드려요. 내 지역을 고르면 그 지역 위주로 바뀌어요.</p>
+      <h2 class="section-title" id="recTitle" data-no-i18n>이번 주 추천 여행지</h2>
+      <p class="section-desc" id="recDesc" data-no-i18n>한국관광공사에 등록된 관광지와 여행코스에서 매주 새로 골라드려요. 내 지역을 고르면 그 지역 위주로 바뀌어요.</p>
     </div>
     <div class="festival-bar">
       <div class="segmented" id="recMode">
@@ -994,6 +998,7 @@ a.rank-body:hover .rank-name span{text-decoration:underline;text-underline-offse
       </div>
       <button type="button" class="btn-lg ghost shuffle-btn" id="recShuffle"><svg><use href="#i-dice"/></svg>다른 곳 보기</button>
     </div>
+    <div class="theme-chips rec-themes" id="recThemes" aria-label="계절 주제"></div>
     <div class="cards" id="recResults"></div>
   </section>
 
@@ -3791,8 +3796,8 @@ function initNavEffects(){
   ['picks','food','festival'].forEach(id=>{ const el = document.getElementById(id); if(el) lazy.observe(el); });
 }
 
-/* ---------------- 이번 주 추천 여행지 (관광공사 관광지·여행코스에서 매주 골라줌) ---------------- */
-const recState = { mode:'week', bump:0 };
+/* ---------------- 추천 여행지: 계절 반영 (이맘때 좋은 곳을 관광공사 키워드 검색으로 매주 골라줌) ---------------- */
+const recState = { mode:'week', bump:0, theme:'all' };
 let recSeq = 0;
 function weekNumber(){
   const d = new Date();
@@ -3816,12 +3821,86 @@ function homeAreaCode(){
   const first = homeRegion && (CITIES[homeRegion] || [])[0];
   return first && CITY_TOUR[first.id] ? CITY_TOUR[first.id].area : '';
 }
+// 달마다 좋은 곳: kw = 관광공사 검색어, need = 이름에 꼭 들어갈 말, skip = 빼는 말
+const SEASON_THEMES = [
+  { id:'ski',     emo:'⛷️', ko:'스키장',     en:'Ski resorts',     months:[12,1,2],   kw:['스키장','스키'], need:/스키장|스키리조트/, skip:/수상|렌탈|렌털|샵|숍|강습|스쿨|대여/ },
+  { id:'sled',    emo:'🛷', ko:'눈썰매장',   en:'Sledding',        months:[12,1,2],   kw:['눈썰매장','썰매'], need:/썰매/ },
+  { id:'spa',     emo:'♨️', ko:'온천',       en:'Hot springs',     months:[11,12,1,2], kw:['온천'], need:/온천|스파/, skip:/모텔|여관|사우나|목욕탕/ },
+  { id:'sunrise', emo:'🌅', ko:'해돋이',     en:'Sunrise spots',   months:[12,1],     kw:['해맞이','해돋이','일출'], need:/해맞이|해돋이|일출/ },
+  { id:'snow',    emo:'❄️', ko:'눈꽃',       en:'Snowy views',     months:[12,1,2],   kw:['눈꽃','설경'], need:/눈꽃|설경/ },
+  { id:'plum',    emo:'🌼', ko:'매화·산수유', en:'Plum blossoms',   months:[3],        kw:['매화','산수유'], need:/매화|산수유/ },
+  { id:'cherry',  emo:'🌸', ko:'벚꽃',       en:'Cherry blossoms', months:[3,4],      kw:['벚꽃'], need:/벚꽃/ },
+  { id:'canola',  emo:'🌻', ko:'유채꽃',     en:'Canola fields',   months:[3,4],      kw:['유채'], need:/유채/ },
+  { id:'spring',  emo:'🌷', ko:'봄꽃',       en:'Spring flowers',  months:[4,5],      kw:['튤립','진달래','철쭉'], need:/튤립|진달래|철쭉/ },
+  { id:'garden',  emo:'🌳', ko:'수목원',     en:'Arboretums',      months:[4,5,10],   kw:['수목원'], need:/수목원/ },
+  { id:'rose',    emo:'🌹', ko:'장미',       en:'Rose gardens',    months:[5,6],      kw:['장미'], need:/장미/ },
+  { id:'hydra',   emo:'💠', ko:'수국',       en:'Hydrangeas',      months:[6,7],      kw:['수국'], need:/수국/, skip:/수국사/ },
+  { id:'beach',   emo:'🏖️', ko:'해수욕장',   en:'Beaches',         months:[6,7,8],    kw:['해수욕장'], need:/해수욕장|해변/ },
+  { id:'valley',  emo:'💦', ko:'계곡·폭포',  en:'Valleys & falls', months:[7,8],      kw:['계곡','폭포'], need:/계곡|폭포/ },
+  { id:'lotus',   emo:'🪷', ko:'연꽃',       en:'Lotus ponds',     months:[7,8],      kw:['연꽃'], need:/연꽃/ },
+  { id:'forest',  emo:'🌲', ko:'휴양림',     en:'Forest retreats', months:[6,7,8,9],  kw:['휴양림'], need:/휴양림/ },
+  { id:'field',   emo:'🌾', ko:'억새·갈대',  en:'Grass & reeds',   months:[9,10,11],  kw:['억새','갈대','핑크뮬리','코스모스'], need:/억새|갈대|핑크뮬리|코스모스/ },
+  { id:'foliage', emo:'🍁', ko:'단풍',       en:'Fall foliage',    months:[10,11],    kw:['단풍','은행나무'], need:/단풍|은행나무/ },
+  { id:'mum',     emo:'🏵️', ko:'국화',       en:'Chrysanthemums',  months:[10,11],    kw:['국화'], need:/국화/, skip:/화석|낚시/ },
+];
+const RECO_SKIP = /캠핑|야영|글램핑|펜션|모텔|렌탈|렌털|대여|샵|숍|주차장|실버타운|요양/;
+function seasonNow(){
+  const m = new Date().getMonth() + 1;
+  const name = m >= 3 && m <= 5 ? ['봄','Spring'] : m >= 6 && m <= 8 ? ['여름','Summer'] : m >= 9 && m <= 11 ? ['가을','Fall'] : ['겨울','Winter'];
+  return { month:m, name, themes: SEASON_THEMES.filter(t=> t.months.includes(m)) };
+}
+const recKwCache = {};
+function recFetchKw(word){
+  if(recKwCache[word]) return recKwCache[word];
+  const qs = new URLSearchParams({ keyword:word, rows:'100', arrange:'Q' });
+  recKwCache[word] = fetch(`/api/tour-search?${qs}`).then(r=> r.json()).then(d=> (d && d.items) || []).catch(()=> []);
+  recKwCache[word].then(l=>{ if(!l.length) delete recKwCache[word]; });
+  return recKwCache[word];
+}
+async function seasonalPool(theme, area){
+  const lists = await Promise.all(theme.kw.map(recFetchKw));
+  const seen = new Set();
+  return lists.flat().filter(it=>{
+    const name = String(it.name || '');
+    if(!it.image || seen.has(it.contentId)) return false;
+    if(!['12','28'].includes(String(it.contentTypeId))) return false;
+    if(!theme.need.test(name) || RECO_SKIP.test(name) || (theme.skip && theme.skip.test(name))) return false;
+    if(area && !festivalInArea(it.address, area)) return false;
+    seen.add(it.contentId);
+    return true;
+  });
+}
+function renderPicksHead(){
+  const en = LANG === 'en';
+  const s = seasonNow();
+  const title = document.getElementById('recTitle');
+  const desc = document.getElementById('recDesc');
+  const monthEn = new Date().toLocaleDateString('en-US', { month:'long' });
+  const names = s.themes.map(t=> en ? t.en.toLowerCase() : t.ko);
+  if(title) title.textContent = en ? `Best in ${monthEn}` : `${s.month}월, 지금 가기 좋은 곳`;
+  if(desc) desc.textContent = en
+    ? `It’s ${s.name[1].toLowerCase()}, so we pick ${names.join(', ')} from Korea Tourism Organization listings. Fresh picks every week; choose your region to see places nearby.`
+    : `${s.name[0]}이에요. ${names.join('·')}처럼 이맘때 가기 좋은 곳을 한국관광공사 정보에서 매주 새로 골라요. 내 지역을 고르면 그 지역 위주로 보여드려요.`;
+  const bar = document.getElementById('recThemes');
+  if(!bar) return;
+  bar.hidden = recState.mode === 'course';
+  const chips = [{ id:'all', emo:'✨', ko:`${s.name[0]} 추천 전체`, en:`All ${s.name[1].toLowerCase()} picks` }, ...s.themes];
+  bar.innerHTML = chips.map(t=> `<button type="button" class="chip ${recState.theme===t.id?'active':''}" data-rec-theme="${t.id}" data-no-i18n><span aria-hidden="true">${t.emo}</span>${en ? t.en : t.ko}</button>`).join('');
+  bar.querySelectorAll('[data-rec-theme]').forEach(b=> b.addEventListener('click', ()=>{
+    recState.theme = b.dataset.recTheme;
+    bar.querySelectorAll('[data-rec-theme]').forEach(x=> x.classList.toggle('active', x === b));
+    loadPicks();
+  }));
+}
 function initPicksSection(){
   const seg = document.getElementById('recMode');
   if(!seg) return;
+  renderPicksHead();
   seg.querySelectorAll('[data-mode]').forEach(b=> b.addEventListener('click', ()=>{
     recState.mode = b.dataset.mode;
     seg.querySelectorAll('button').forEach(x=> x.classList.toggle('active', x === b));
+    const bar = document.getElementById('recThemes');
+    if(bar) bar.hidden = recState.mode === 'course';
     loadPicks();
   }));
   document.getElementById('recShuffle')?.addEventListener('click', ()=>{ recState.bump++; loadPicks(); });
@@ -3830,24 +3909,41 @@ async function loadPicks(){
   const box = document.getElementById('recResults');
   if(!box) return;
   const seq = ++recSeq;
+  const en = LANG === 'en';
   box.innerHTML = Array.from({length:4}, ()=>'<div class="skeleton" style="aspect-ratio:4/5"></div>').join('');
   const course = recState.mode === 'course';
-  const rand = seededRandom(weekNumber() * 7 + recState.bump * 101 + (course ? 3 : 0));
+  const rand = seededRandom(weekNumber() * 7 + recState.bump * 101 + (course ? 3 : 0) + recState.theme.length * 13);
   const home = homeAreaCode();
-  // 내 지역이 있으면 그 지역만, 없으면 이번 주 몫으로 몇 개 시·도를 골라 섞습니다 (코스는 수가 적어 전국)
-  const codes = TOUR_AREAS.map(a=> a.code);
-  const areas = home ? [home] : (course ? codes : seededShuffle(codes, rand).slice(0, 4));
-  const lists = await Promise.all(areas.map(a=>{
-    const qs = new URLSearchParams({ areaCode:a, contentTypeId: course ? '25' : '12', rows: home ? '60' : (course ? '10' : '30'), arrange:'Q' });
-    return fetch(`/api/tour-search?${qs.toString()}`).then(r=> r.json()).then(d=> (d && d.items) || []).catch(()=> []);
-  }));
+  let items = [];
+  if(!course){
+    // 이번 달 주제별로 모은 뒤 번갈아 섞어서 한 종류만 몰리지 않게
+    const s = seasonNow();
+    const themes = recState.theme === 'all' ? s.themes : s.themes.filter(t=> t.id === recState.theme);
+    const pools = await Promise.all(themes.map(t=> seasonalPool(t, home).then(list=> seededShuffle(list, rand).map(it=> ({ ...it, _tag:t })))));
+    const seen = new Set();
+    const max = Math.max(0, ...pools.map(p=> p.length));
+    for(let i = 0; i < max && items.length < 8; i++) pools.forEach(p=>{
+      const it = p[i];
+      if(it && items.length < 8 && !seen.has(it.contentId)){ seen.add(it.contentId); items.push(it); }
+    });
+  }
+  // 코스이거나, 계절 추천이 8곳보다 적으면 그 지역 인기 관광지로 뒤를 채우기
+  if(course || items.length < 8){
+    const codes = TOUR_AREAS.map(a=> a.code);
+    const areas = home ? [home] : (course ? codes : seededShuffle(codes, rand).slice(0, 4));
+    const lists = await Promise.all(areas.map(a=>{
+      const qs = new URLSearchParams({ areaCode:a, contentTypeId: course ? '25' : '12', rows: home ? '60' : (course ? '10' : '30'), arrange:'Q' });
+      return fetch(`/api/tour-search?${qs.toString()}`).then(r=> r.json()).then(d=> (d && d.items) || []).catch(()=> []);
+    }));
+    const have = new Set(items.map(i=> i.contentId));
+    items = items.concat(seededShuffle(lists.flat().filter(i=> i.image && !have.has(i.contentId)), rand)).slice(0, 8);
+  }
   if(seq !== recSeq) return;
-  const items = seededShuffle(lists.flat().filter(i=> i.image), rand).slice(0, 8);
   if(!items.length){
     box.innerHTML = `<div class="empty">${course ? '이 지역엔 등록된 추천 코스가 아직 없어요. ‘추천 여행지’를 눌러보세요.' : '추천 여행지를 불러오지 못했어요. 잠시 후 다시 시도해주세요.'}</div>`;
     return;
   }
-  const SHORT = { 경상북:'경북', 경상남:'경남', 충청북:'충북', 충청남:'충남', 전라북:'전북', 전라남:'전남', 전남광주통합:'광주·전남' };
+  const SHORT = { 경상북:'경북', 경상남:'경남', 충청북:'충북', 충청남:'충남', 전라북:'전북', 전라남:'전남', 전남광주통합:'광주·전남', 강원특별자치:'강원', 전북특별자치:'전북' };
   const areaName = (addr)=>{
     const head = String(addr || '').split(/\s+/)[0].replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '');
     return SHORT[head] || head;
@@ -3859,15 +3955,16 @@ async function loadPicks(){
       ? `https://search.naver.com/search.naver?query=${encodeURIComponent(it.name)}`
       : naverMapLink(it.name, it.address);
     const region = areaName(it.address);
+    const tag = it._tag ? `${it._tag.emo} ${en ? it._tag.en : it._tag.ko}` : (course ? (en ? 'Suggested route' : '추천 코스') : (en ? 'Top pick' : '추천 여행지'));
     return `
     <div class="card fest-card">
       <div class="poster">
-        <img src="${it.image}" alt="" loading="lazy">
+        <img src="${String(it.image).replace(/^http:/, 'https:')}" alt="" loading="lazy">
         ${region ? `<span class="dday">${escapeHtml(region)}</span>` : ''}
         <button type="button" class="save-btn ${isSaved(spot.id)?'on':''}" data-save="${spot.id}" aria-label="저장">${ICON_HEART}</button>
       </div>
       <div class="fest-body">
-        <p class="fest-date">${course ? '추천 코스' : '추천 여행지'}</p>
+        <p class="fest-date" data-no-i18n>${escapeHtml(tag)}</p>
         <p class="card-name">${escapeHtml(it.name)}</p>
         ${it.address ? `<p class="card-meta">${escapeHtml(shortAddress(it.address) || it.address)}</p>` : ''}
         <div class="card-spacer"></div>
