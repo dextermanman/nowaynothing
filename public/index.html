@@ -1068,6 +1068,30 @@ footer{margin-top:160px;}
   background:var(--sun);-webkit-background-clip:text;background-clip:text;color:transparent !important;padding-bottom:.08em;}
 .foot-big .btn-lg{position:absolute;right:0;top:6px;}
 
+/* ── 푸터: 문의 (2026-12-07) ── */
+.foot-contact{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.5fr);gap:28px;padding:28px 0 30px;border-top:1px solid var(--line);}
+.foot-contact h3{margin:0 0 8px;font-size:17px;font-weight:750;color:var(--heading);letter-spacing:-.03em;}
+.foot-contact p{margin:0 0 10px;line-height:1.7;font-size:13.5px;}
+.fc-mail{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:var(--heading) !important;font-size:14.5px;}
+.fc-form{display:flex;flex-direction:column;gap:8px;}
+.fc-row{display:flex;gap:8px;}
+.fc-form input[type="text"], .fc-form input[type="email"], .fc-form textarea{
+  width:100%;background:var(--bg-card);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+  padding:10px 13px;font-size:13.5px;outline:none;font-family:inherit;transition:border-color .2s var(--ease), box-shadow .2s var(--ease);}
+.fc-form input[type="text"], .fc-form input[type="email"]{height:42px;}
+.fc-form textarea{min-height:84px;resize:vertical;line-height:1.6;}
+.fc-form input:focus, .fc-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--route-glow);}
+.fc-hp{position:absolute !important;left:-9999px !important;width:1px;height:1px;opacity:0;}
+.fc-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;}
+.fc-actions button{background:var(--heading);color:var(--bg);border:none;border-radius:12px;height:40px;padding:0 18px;font-weight:650;font-size:13.5px;cursor:pointer;white-space:nowrap;}
+.fc-actions button:hover{background:var(--accent);color:#fff;}
+.fc-actions button:disabled{opacity:.55;cursor:default;}
+.fc-status{font-size:13px;color:var(--ink-dim);margin-right:auto;}
+.fc-status.ok{color:var(--accent-ink);font-weight:650;}
+.fc-status.err{color:#ff6b6b;}
+.fc-note{font-size:12px !important;opacity:.8;}
+@media (max-width:760px){ .foot-contact{grid-template-columns:1fr;gap:16px;} .fc-row{flex-direction:column;} }
+
 /* ── 태블릿 ── */
 @media (max-width:1000px){
   .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:118px;gap:24px;}
@@ -1449,6 +1473,26 @@ footer{margin-top:160px;}
     <p class="foot-kicker">심심하면,</p>
     <p class="foot-giant" data-no-i18n>가보자고.</p>
     <button class="btn-lg primary" type="button" data-random><svg><use href="#i-dice"/></svg>아무 데나 골라줘</button>
+  </div>
+  <div class="foot-contact" id="contact">
+    <div>
+      <h3>문의하기</h3>
+      <p>페이지 관련 문의는 메일이나 문의 게시판으로 남겨 주세요.</p>
+      <a class="fc-mail" href="mailto:dodoman2920@gmail.com" data-no-i18n>dodoman2920@gmail.com</a>
+    </div>
+    <form class="fc-form" id="contactForm" novalidate>
+      <div class="fc-row">
+        <input type="text" name="name" maxlength="40" placeholder="이름 (선택)" autocomplete="name">
+        <input type="email" name="email" maxlength="100" placeholder="답장 받을 이메일 (선택)" autocomplete="email">
+      </div>
+      <textarea name="message" maxlength="2000" rows="3" required placeholder="문의 내용을 적어 주세요"></textarea>
+      <input type="checkbox" name="botcheck" class="fc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="fc-actions">
+        <span class="fc-status" aria-live="polite"></span>
+        <button type="submit">문의 보내기</button>
+      </div>
+      <p class="fc-note">남긴 글은 공개되지 않고 운영자 메일로만 전달돼요.</p>
+    </form>
   </div>
   <div class="foot-row">
     <a class="brand" href="#top"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span>가보자고</a>
@@ -4288,6 +4332,12 @@ const I18N = {
   // 히어로
   'NEW':'NEW', '전국 맛집 순위 · 이번 달 축제 업데이트':'Food rankings & this month’s festivals, updated daily',
   '심심하면,':'Bored?', '가보자고.':'Let’s go.',
+  // 푸터 문의 (2026-12-07)
+  '문의하기':'Contact', '페이지 관련 문의는 메일이나 문의 게시판으로 남겨 주세요.':'Questions about this site? Email us or leave a note here.',
+  '이름 (선택)':'Name (optional)', '답장 받을 이메일 (선택)':'Your email for a reply (optional)', '문의 내용을 적어 주세요':'Write your message',
+  '문의 보내기':'Send', '남긴 글은 공개되지 않고 운영자 메일로만 전달돼요.':'Messages are not public; they go only to the site owner’s inbox.',
+  '보내는 중…':'Sending…', '문의가 전달됐어요. 고맙습니다!':'Sent. Thank you!', '문의 내용을 적어 주세요.':'Please write a message.',
+  '이메일 주소를 다시 확인해 주세요.':'Please check the email address.', '보내지 못했어요. 잠시 뒤 다시 시도하거나 메일로 보내 주세요.':'Couldn’t send. Try again later or email us.',
   '전국 229개 시·군·구의 명소, 맛집, 축제, 숙소를 한 번에. 고르기 어렵다면 주사위에 맡겨보세요.':
     'Sights, food, festivals and stays across all 229 cities and districts of Korea. Can’t decide? Roll the dice.',
   '지금 열리는 축제':'Festivals on now', '내 지역을 고르면 축제·맛집·명소를 그 지역으로 맞춰드려요':'Pick a region and we’ll tailor festivals, food and sights to it',
@@ -4954,6 +5004,50 @@ function kidCard(spot, chip, live, dateText){
   document.getElementById('recNext')?.addEventListener('click', ()=> go(1));
 })();
 
+</script>
+<script>
+/* 푸터 문의 게시판 (2026-12-07): 글은 저장하지 않고 Web3Forms 로 운영자 메일(dodoman2920@gmail.com)에 보낸다.
+   access_key 는 공개용 키라 페이지에 있어도 된다(Web3Forms 안내). 월 250건 무료. */
+(function(){
+  const form = document.getElementById('contactForm');
+  if(!form) return;
+  const KEY = 'ae9a1445-e810-413f-8c1b-feaa7cacb73a';
+  const status = form.querySelector('.fc-status');
+  const btn = form.querySelector('button[type="submit"]');
+  const say = (msg, cls) => { status.textContent = msg; status.className = 'fc-status' + (cls ? ' ' + cls : ''); };
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+    if(!message){ say('문의 내용을 적어 주세요.', 'err'); form.message.focus(); return; }
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ say('이메일 주소를 다시 확인해 주세요.', 'err'); form.email.focus(); return; }
+    if(form.botcheck.checked) return;
+    btn.disabled = true; say('보내는 중…');
+    const when = new Date().toLocaleString('ko-KR', { timeZone:'Asia/Seoul' });
+    const body = {
+      access_key: KEY,
+      subject: '[가보자고 문의] ' + message.replace(/\s+/g,' ').slice(0, 40),
+      from_name: '가보자고 문의 게시판',
+      name: name || '(이름 없음)',
+      email: email || undefined,
+      message,
+      '보낸 페이지': location.href,
+      '보낸 시각': when + ' (KST)',
+      botcheck: false,
+    };
+    try{
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body: JSON.stringify(body)
+      });
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok || !j.success) throw new Error(j.message || ('HTTP ' + r.status));
+      form.reset(); say('문의가 전달됐어요. 고맙습니다!', 'ok');
+      setTimeout(()=>{ btn.disabled = false; }, 20000);   // 연타 방지
+    }catch(err){
+      console.warn('contact send failed', err);
+      say('보내지 못했어요. 잠시 뒤 다시 시도하거나 메일로 보내 주세요.', 'err'); btn.disabled = false;
+    }
+  });
+})();
 </script>
 </body>
 </html>
